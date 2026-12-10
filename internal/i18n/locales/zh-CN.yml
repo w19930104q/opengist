@@ -2,6 +2,24 @@ gist.public: 公开
 gist.unlisted: 非列出
 gist.private: 私密
 
+gist.settings.push-target: 外部 Git 推送目标
+gist.settings.push-target-help: 每次本地提交后，仅将当前文件推送到这个仓库。推送失败会保留在队列中并自动重试。
+gist.push-target.url: 仓库 URL
+gist.push-target.save: 保存推送目标
+gist.push-target.remove: 移除目标
+gist.push-status.pending: 已排队
+gist.push-status.syncing: 同步中
+gist.push-status.succeeded: 已同步
+gist.push-status.failed: 失败
+gist.push-status.attempts: 尝试次数：
+gist.push-status.last-pushed: 上次推送：
+gist.push-status.next-attempt: 下次重试：
+gist.push-status.retry: 立即重试
+gist.push-status.page-pending: 外部推送正在排队。
+gist.push-status.page-syncing: 外部推送正在运行。
+gist.push-status.page-succeeded: 外部仓库已同步。
+gist.push-status.page-failed: 外部推送失败，将自动重试。
+
 gist.header.like: 喜欢
 gist.header.unlike: 取消喜欢
 gist.header.fork: 派生
@@ -263,6 +281,9 @@ flash.auth.user-sshkeys-not-retrievable: '无法获取用户密钥'
 flash.auth.user-sshkeys-not-created: '无法创建 SSH 密钥'
 flash.auth.must-be-logged-in: '您必须登录才能访问 Gists'
 flash.gist.visibility-changed: 'Gist 可见性已更改'
+flash.gist.push-target-saved: 推送目标已保存，片段将开始同步
+flash.gist.push-target-removed: 推送目标已移除
+flash.gist.push-retry-queued: 外部推送已加入队列
 flash.gist.deleted: 'Gist 已被删除'
 flash.gist.fork-own-gist: '无法派生自己的 Gists'
 flash.gist.forked: 'Gist 已被派生'

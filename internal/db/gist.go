@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/alecthomas/chroma/v2"
@@ -122,6 +123,29 @@ func (gist *Gist) BeforeDelete(tx *gorm.DB) error {
 }
 
 var uuidPrefixRegex = regexp.MustCompile(`^[0-9a-f]+$`)
+
+var gistPushEnqueuer func(gistID uint) error
+var gistPushEnqueuerMu sync.RWMutex
+
+// SetGistPushEnqueuer lets the push package register the queue hook without
+// making the persistent db package depend on higher-level application packages.
+func SetGistPushEnqueuer(fn func(gistID uint) error) {
+	gistPushEnqueuerMu.Lock()
+	defer gistPushEnqueuerMu.Unlock()
+	gistPushEnqueuer = fn
+}
+
+func enqueueGistPush(gistID uint) {
+	gistPushEnqueuerMu.RLock()
+	fn := gistPushEnqueuer
+	gistPushEnqueuerMu.RUnlock()
+	if fn == nil || gistID == 0 {
+		return
+	}
+	if err := fn(gistID); err != nil {
+		log.Error().Err(err).Uint("gist_id", gistID).Msg("Cannot enqueue external gist push")
+	}
+}
 
 // GetGist finds a gist by its full UUID or custom URL. Public gists can also be
 // found by a UUID prefix; unlisted and private gists can't, as an unguessable
@@ -907,7 +931,11 @@ func (gist *Gist) AddAndCommitFiles(files *[]FileDTO) error {
 		return err
 	}
 
-	return git.Push(gistTmpId)
+	if err := git.Push(gistTmpId); err != nil {
+		return err
+	}
+	enqueueGistPush(gist.ID)
+	return nil
 }
 
 func (gist *Gist) AddAndCommitFile(file *FileDTO) error {
@@ -933,7 +961,11 @@ func (gist *Gist) AddAndCommitFile(file *FileDTO) error {
 		return err
 	}
 
-	return git.Push(gistTmpId)
+	if err := git.Push(gistTmpId); err != nil {
+		return err
+	}
+	enqueueGistPush(gist.ID)
+	return nil
 }
 
 func (gist *Gist) ForkClone(username string, uuid string) error {

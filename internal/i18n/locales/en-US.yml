@@ -78,6 +78,23 @@ gist.edit.save: Save
 gist.delete.confirm: Are you sure you want to delete this gist ?
 
 gist.settings.visibility-help: Control who can see and find this gist.
+gist.settings.push-target: External Git push target
+gist.settings.push-target-help: After each local commit, push only the current files to this repository. Failed pushes stay queued and retry automatically.
+gist.push-target.url: Repository URL
+gist.push-target.save: Save push target
+gist.push-target.remove: Remove target
+gist.push-status.pending: Queued
+gist.push-status.syncing: Syncing
+gist.push-status.succeeded: Synced
+gist.push-status.failed: Failed
+gist.push-status.attempts: 'Attempts:'
+gist.push-status.last-pushed: 'Last pushed:'
+gist.push-status.next-attempt: 'Next retry:'
+gist.push-status.retry: Retry now
+gist.push-status.page-pending: External push is queued.
+gist.push-status.page-syncing: External push is running.
+gist.push-status.page-succeeded: External repository is synced.
+gist.push-status.page-failed: External push failed and will be retried.
 gist.settings.archive-help: Archived gists become read-only. You can unarchive at any time.
 gist.settings.danger-zone: Danger zone
 gist.settings.delete-gist: Delete this gist
@@ -440,6 +457,9 @@ flash.gist.archived: Gist has been archived
 flash.gist.unarchived: Gist has been unarchived
 flash.gist.deleted: Gist has been deleted
 flash.gist.updated: Gist has been updated
+flash.gist.push-target-saved: Push target saved; the gist will be synchronized
+flash.gist.push-target-removed: Push target removed
+flash.gist.push-retry-queued: External push queued
 flash.gist.fork-own-gist: Unable to fork own gists
 flash.gist.forked: Gist has been forked
 flash.gist.comment-deleted: Comment has been deleted

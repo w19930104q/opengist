@@ -8,6 +8,58 @@
     </header>
 
     {{ if not .gist.Archived }}
+    <!-- External push target -->
+    <section class="bg-card rounded-lg border">
+        <div class="space-y-4 border-b p-4">
+            <div class="space-y-1">
+                <h2 class="font-semibold">{{ .locale.Tr "gist.settings.push-target" }}</h2>
+                <p class="text-muted-foreground text-sm">{{ .locale.Tr "gist.settings.push-target-help" }}</p>
+            </div>
+            {{ if .pushTarget }}
+                {{ $target := .pushTarget }}
+                <div class="space-y-2 rounded-md border p-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-mono text-xs break-all">{{ $target.RemoteURL }}</span>
+                        {{ if eq $target.Status 0 }}<span class="badge border-transparent bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">{{ .locale.Tr "gist.push-status.pending" }}</span>{{ end }}
+                        {{ if eq $target.Status 1 }}<span class="badge border-transparent bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300">{{ .locale.Tr "gist.push-status.syncing" }}</span>{{ end }}
+                        {{ if eq $target.Status 2 }}<span class="badge border-transparent bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300">{{ .locale.Tr "gist.push-status.succeeded" }}</span>{{ end }}
+                        {{ if eq $target.Status 3 }}<span class="badge border-transparent bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300">{{ .locale.Tr "gist.push-status.failed" }}</span>{{ end }}
+                    </div>
+                    <dl class="text-muted-foreground grid gap-1 text-xs sm:grid-cols-2">
+                        <div><dt class="inline font-medium">{{ .locale.Tr "gist.push-status.attempts" }}</dt><dd class="inline">{{ $target.Attempts }}</dd></div>
+                        {{ if $target.LastPushedAt }}<div><dt class="inline font-medium">{{ .locale.Tr "gist.push-status.last-pushed" }}</dt><dd class="inline">{{ $target.LastPushedAt | humanDate }}</dd></div>{{ end }}
+                        {{ if $target.NextAttemptAt }}<div><dt class="inline font-medium">{{ .locale.Tr "gist.push-status.next-attempt" }}</dt><dd class="inline">{{ $target.NextAttemptAt | humanDate }}</dd></div>{{ end }}
+                    </dl>
+                    {{ if $target.LastError }}<p class="break-all rounded bg-red-50 p-2 text-xs text-red-800 dark:bg-red-950/40 dark:text-red-300">{{ $target.LastError }}</p>{{ end }}
+                    <div class="flex flex-wrap gap-2">
+                        {{ if eq $target.Status 3 }}
+                        <form method="post" action="{{ .c.ExternalUrl }}/{{ .gist.User.Username }}/{{ .gist.Identifier }}/push-target/retry">
+                            {{ .csrfHtml }}
+                            <button type="submit" class="btn-sm">{{ .locale.Tr "gist.push-status.retry" }}</button>
+                        </form>
+                        {{ end }}
+                        <form method="post" action="{{ .c.ExternalUrl }}/{{ .gist.User.Username }}/{{ .gist.Identifier }}/push-target/remove">
+                            {{ .csrfHtml }}
+                            <button type="submit" class="btn-sm-outline">{{ .locale.Tr "gist.push-target.remove" }}</button>
+                        </form>
+                    </div>
+                </div>
+            {{ end }}
+            <form method="post" action="{{ .c.ExternalUrl }}/{{ .gist.User.Username }}/{{ .gist.Identifier }}/push-target" class="space-y-3">
+                {{ .csrfHtml }}
+                <label for="push-remote-url" class="text-sm font-medium">{{ .locale.Tr "gist.push-target.url" }}</label>
+                <input id="push-remote-url" name="remote_url" type="text" required maxlength="2048"
+                       placeholder="git@example.com:me/snippet.git"
+                       value=""
+                       class="input h-9 w-full font-mono text-xs" />
+                <div class="flex justify-end">
+                    <button type="submit" class="btn-sm">{{ .locale.Tr "gist.push-target.save" }}</button>
+                </div>
+            </form>
+        </div>
+    </section>
+    {{ end }}
+
     <!-- Metadata -->
     <section class="bg-card rounded-lg border">
         <form method="post" action="{{ .c.ExternalUrl }}/{{ .gist.User.Username }}/{{ .gist.Identifier }}/metadata" class="space-y-4 p-4">
@@ -36,7 +88,6 @@
             </div>
         </form>
     </section>
-    {{ end }}
 
     <!-- Visibility -->
     <section class="bg-card rounded-lg border">

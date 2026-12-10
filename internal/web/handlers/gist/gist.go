@@ -25,6 +25,15 @@ func GistIndex(ctx *context.Context) error {
 	}
 
 	gist := ctx.GetData("gist").(*db.Gist)
+	if ctx.User != nil && ctx.User.ID == gist.UserID {
+		pushTarget, err := db.GetGistPushTarget(gist.ID)
+		if err == nil && pushTarget != nil {
+			pushTarget.RemoteURL = db.MaskGistPushRemoteURL(pushTarget.RemoteURL)
+			ctx.SetData("pushTarget", pushTarget)
+		} else if err != nil {
+			return ctx.ErrorRes(500, "Error loading push target", err)
+		}
+	}
 	revision := ctx.Param("revision")
 
 	if revision == "" {

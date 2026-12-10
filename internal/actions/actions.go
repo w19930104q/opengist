@@ -13,6 +13,7 @@ import (
 	"github.com/thomiceli/opengist/internal/db"
 	"github.com/thomiceli/opengist/internal/git"
 	"github.com/thomiceli/opengist/internal/index"
+	"github.com/thomiceli/opengist/internal/push"
 	"github.com/thomiceli/opengist/internal/ssh"
 )
 
@@ -26,6 +27,7 @@ const (
 	SyncGistLanguages
 	DeleteExpiredGists
 	SyncSSHKeys
+	PushGistTargets
 
 	numActions // keep last — sizes the `running` array
 )
@@ -53,6 +55,7 @@ var registry = map[int]action{
 	SyncGistLanguages:  {run: syncGistLanguages},
 	DeleteExpiredGists: {run: deleteExpiredGists, spec: "@every 12h"},
 	SyncSSHKeys:        {run: syncSSHKeys, spec: "@every 72h"},
+	PushGistTargets:    {run: push.RunDueJobs, spec: "@every 1m"},
 }
 
 func IsRunning(actionType int) bool {

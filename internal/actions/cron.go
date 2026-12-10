@@ -30,6 +30,7 @@ func StartCron() (stop func()) {
 	// restarted more often than that would never delete its expired gists:
 	// also delete them right away.
 	c.Schedule(&atStartup{}, cron.FuncJob(func() { RunOnce(DeleteExpiredGists) }))
+	c.Schedule(&atStartup{}, cron.FuncJob(func() { RunOnce(PushGistTargets) }))
 
 	c.Start()
 

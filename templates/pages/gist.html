@@ -2,6 +2,17 @@
 <div class="space-y-6" id="gist" data-own="{{ if and (eq .revision "HEAD") (not .gist.Archived) }}{{ if .userLogged }}{{ if eq .gist.User.Username .userLogged.Username }}true{{ end }}{{ end }}{{ end }}">
     {{ template "gist_header" . }}
 
+    {{ if and .userLogged (eq .userLogged.ID .gist.UserID) .pushTarget }}
+    <div class="alert {{ if eq .pushTarget.Status 3 }}og-red{{ else if eq .pushTarget.Status 2 }}og-green{{ else }}og-orange{{ end }}" role="status">
+        <span>
+            {{ if eq .pushTarget.Status 0 }}{{ .locale.Tr "gist.push-status.page-pending" }}{{ end }}
+            {{ if eq .pushTarget.Status 1 }}{{ .locale.Tr "gist.push-status.page-syncing" }}{{ end }}
+            {{ if eq .pushTarget.Status 2 }}{{ .locale.Tr "gist.push-status.page-succeeded" }}{{ end }}
+            {{ if eq .pushTarget.Status 3 }}{{ .locale.Tr "gist.push-status.page-failed" }} {{ .pushTarget.LastError }}{{ end }}
+        </span>
+    </div>
+    {{ end }}
+
     {{ if .gist.Archived }}
     <div class="alert og-orange" role="status">
         <svg class="size-5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg>
