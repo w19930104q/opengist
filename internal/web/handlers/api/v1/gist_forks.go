@@ -171,6 +171,9 @@ func ForkGist(ctx *context.Context) error {
 	if err := parent.IncrementForkCount(); err != nil {
 		return ctx.ErrorJson(500, "failed to increment fork count", err)
 	}
+	if err := db.UpsertGistNotification(parent.UserID, user.ID, parent.ID, db.NotificationFork); err != nil {
+		return ctx.ErrorJson(500, "failed to create fork notification", err)
+	}
 
 	// Reload so User/Forked.User are preloaded for ToAPISimple.
 	saved, err := db.GetGistByID(strconv.FormatUint(uint64(newGist.ID), 10))

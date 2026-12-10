@@ -57,6 +57,9 @@ func Fork(ctx *context.Context) error {
 	if err = gist.IncrementForkCount(); err != nil {
 		return ctx.ErrorRes(500, "Error incrementing the fork count", err)
 	}
+	if err = db.UpsertGistNotification(gist.UserID, currentUser.ID, gist.ID, db.NotificationFork); err != nil {
+		return ctx.ErrorRes(500, "Error creating fork notification", err)
+	}
 
 	ctx.AddFlash(ctx.Tr("flash.gist.forked"), "success")
 

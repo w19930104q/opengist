@@ -331,6 +331,21 @@ error.cannot-open-file: Cannot open uploaded file
 error.gist-form-too-large: Gist form exceeds the 10 MB request limit
 error.comments-disabled: Comments are disabled
 
+notification.title: Notifications
+notification.description: Activity on gists you own. Only you can see this.
+notification.active: Active
+notification.archived: Archived
+notification.unread: Unread
+notification.liked: liked your gist
+notification.forked: forked your gist
+notification.open: Open
+notification.mark-read: Mark read
+notification.mark-all-read: Mark all read
+notification.archive: Archive
+notification.unarchive: Unarchive
+notification.archive-all: Archive all
+notification.none: No notifications
+
 header.menu.all: All
 header.menu.new: New
 header.menu.topics: Topics

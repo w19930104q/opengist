@@ -383,12 +383,19 @@ func sessionInit(next Handler) Handler {
 				ctx.User = user
 				ctx.SetData("userLogged", user)
 				ctx.SetData("currentStyle", user.GetStyle())
+
+				unreadNotifications, err := db.CountUnreadNotifications(user.ID)
+				if err != nil {
+					return ctx.ErrorRes(500, "Cannot get unread notifications", err)
+				}
+				ctx.SetData("unreadNotifications", unreadNotifications)
 			}
 			return next(ctx)
 		}
 
 		ctx.User = nil
 		ctx.SetData("userLogged", nil)
+		ctx.SetData("unreadNotifications", int64(0))
 		return next(ctx)
 	}
 }

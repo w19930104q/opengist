@@ -21,6 +21,7 @@ import (
 	"github.com/thomiceli/opengist/internal/web/handlers/git"
 	"github.com/thomiceli/opengist/internal/web/handlers/health"
 	"github.com/thomiceli/opengist/internal/web/handlers/ipc"
+	"github.com/thomiceli/opengist/internal/web/handlers/notification"
 	"github.com/thomiceli/opengist/internal/web/handlers/settings"
 	"github.com/thomiceli/opengist/public"
 )
@@ -181,6 +182,16 @@ func (s *Server) registerRoutes() {
 		r.GET("/-/all", gist.AllGists, checkRequireLogin, setAllGistsMode("all"))
 		r.GET("/-/liked", gist.AllGists, checkRequireLogin, setAllGistsMode("all-liked"))
 		r.GET("/-/forked", gist.AllGists, checkRequireLogin, setAllGistsMode("all-forked"))
+		notificationsGroup := r.SubGroup("/-/notifications", logged)
+		{
+			notificationsGroup.GET("", notification.List)
+			notificationsGroup.POST("/read-all", notification.ReadAll)
+			notificationsGroup.POST("/archive-all", notification.ArchiveAll)
+			notificationsGroup.GET("/:id/open", notification.Open)
+			notificationsGroup.POST("/:id/read", notification.Read)
+			notificationsGroup.POST("/:id/archive", notification.Archive)
+			notificationsGroup.POST("/:id/unarchive", notification.Unarchive)
+		}
 		r.GET("/-/topics", gist.Topics, checkRequireLogin)
 		r.GET("/-/users", gist.Users, checkRequireLogin)
 

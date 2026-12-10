@@ -148,6 +148,21 @@ auth.oauth: 使用 %s 账号继续
 
 error: 错误
 
+notification.title: 动态通知
+notification.description: 你拥有的 Gist 上的活动，仅你自己可见。
+notification.active: 未归档
+notification.archived: 已归档
+notification.unread: 未读
+notification.liked: 赞了你的 Gist
+notification.forked: Fork 了你的 Gist
+notification.open: 打开
+notification.mark-read: 标为已读
+notification.mark-all-read: 全部标为已读
+notification.archive: 归档
+notification.unarchive: 取消归档
+notification.archive-all: 全部归档
+notification.none: 暂无动态
+
 header.menu.all: 全部
 header.menu.new: 新建
 header.menu.search: 搜索

@@ -195,6 +195,19 @@
                     </li>
                     {{ end }}
 
+                    {{ if .userLogged }}
+                    <li>
+                        <a href="{{ .c.ExternalUrl }}/-/notifications" {{ if eq .currentPage "notifications" }}aria-current="page"{{ end }}
+                           class="flex items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-sidebar-hover hover:text-sidebar-accent-foreground font-medium aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium [&>svg]:size-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                            <span>{{ .locale.Tr "notification.title" }}</span>
+                            {{ if gt .unreadNotifications 0 }}
+                                <span class="ml-auto inline-flex size-2.5 rounded-full bg-red-500" aria-label="{{ .locale.Tr "notification.unread" }}: {{ .unreadNotifications }}"></span>
+                            {{ end }}
+                        </a>
+                    </li>
+                    {{ end }}
+
                     <li>
                         <a href="{{ .c.ExternalUrl }}/-/all" {{ if or (eq .currentPage "all") (eq .currentPage "recently-liked") (eq .currentPage "recently-forked") }}aria-current="page"{{ end }}
                            class="flex items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-sidebar-hover hover:text-sidebar-accent-foreground font-medium aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium [&>svg]:size-4">

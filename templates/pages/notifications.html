@@ -1,0 +1,77 @@
+{{ define "content" }}
+<div class="space-y-6">
+    <header class="flex min-h-9 flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold leading-tight">{{ .locale.Tr "notification.title" }}</h1>
+            <p class="text-muted-foreground text-sm">{{ .locale.Tr "notification.description" }}</p>
+        </div>
+        <div class="flex gap-2">
+            {{ if not .showArchivedNotifications }}
+                <form method="post" action="{{ .c.ExternalUrl }}/-/notifications/read-all">
+                    {{ .csrfHtml }}
+                    <button type="submit" class="btn-outline">{{ .locale.Tr "notification.mark-all-read" }}</button>
+                </form>
+                <form method="post" action="{{ .c.ExternalUrl }}/-/notifications/archive-all">
+                    {{ .csrfHtml }}
+                    <button type="submit" class="btn-outline">{{ .locale.Tr "notification.archive-all" }}</button>
+                </form>
+            {{ end }}
+        </div>
+    </header>
+
+    <nav class="flex gap-1 border-b" aria-label="Notification filters">
+        <a href="{{ .c.ExternalUrl }}/-/notifications" class="-mb-px border-b-2 px-3 py-2 text-sm font-medium {{ if not .showArchivedNotifications }}border-primary{{ else }}text-muted-foreground hover:text-foreground border-transparent{{ end }}">{{ .locale.Tr "notification.active" }}</a>
+        <a href="{{ .c.ExternalUrl }}/-/notifications?archived=1" class="-mb-px border-b-2 px-3 py-2 text-sm font-medium {{ if .showArchivedNotifications }}border-primary{{ else }}text-muted-foreground hover:text-foreground border-transparent{{ end }}">{{ .locale.Tr "notification.archived" }}</a>
+    </nav>
+
+    {{ if ne (len .notifications) 0 }}
+        <ul class="space-y-3">
+            {{ range $notification := .notifications }}
+            <li class="bg-card flex items-start gap-3 rounded-lg border p-4 {{ if not $notification.Read }}border-primary/40{{ end }}">
+                {{ if not $notification.Read }}
+                    <span class="mt-2 inline-flex size-2.5 shrink-0 rounded-full bg-red-500" aria-label="{{ $.locale.Tr "notification.unread" }}"></span>
+                {{ else }}
+                    <span class="mt-2 inline-flex size-2.5 shrink-0 rounded-full bg-transparent" aria-hidden="true"></span>
+                {{ end }}
+
+                <div class="min-w-0 flex-1">
+                    <p class="text-sm">
+                        <a href="{{ $.c.ExternalUrl }}/{{ $notification.Actor.Username }}" class="font-medium hover:underline">{{ $notification.Actor.Username }}</a>
+                        {{ if eq $notification.Type 1 }}{{ $.locale.Tr "notification.forked" }}{{ else }}{{ $.locale.Tr "notification.liked" }}{{ end }}
+                        <a href="{{ $.c.ExternalUrl }}{{ $notification.NotificationURL }}" class="font-medium hover:underline">{{ $notification.Gist.Title }}</a>
+                    </p>
+                    <p class="text-muted-foreground mt-1 text-xs">{{ $notification.CreatedAt | humanTimeDiff }}</p>
+                </div>
+
+                <div class="flex shrink-0 gap-2">
+                    <a href="{{ $.c.ExternalUrl }}/-/notifications/{{ $notification.ID }}/open" class="btn-sm-outline">{{ $.locale.Tr "notification.open" }}</a>
+                    {{ if $notification.Archived }}
+                        <form method="post" action="{{ $.c.ExternalUrl }}/-/notifications/{{ $notification.ID }}/unarchive?archived=1">
+                            {{ $.csrfHtml }}
+                            <button type="submit" class="btn-sm-outline">{{ $.locale.Tr "notification.unarchive" }}</button>
+                        </form>
+                    {{ else }}
+                        {{ if not $notification.Read }}
+                            <form method="post" action="{{ $.c.ExternalUrl }}/-/notifications/{{ $notification.ID }}/read">
+                                {{ $.csrfHtml }}
+                                <button type="submit" class="btn-sm-outline">{{ $.locale.Tr "notification.mark-read" }}</button>
+                            </form>
+                        {{ end }}
+                        <form method="post" action="{{ $.c.ExternalUrl }}/-/notifications/{{ $notification.ID }}/archive">
+                            {{ $.csrfHtml }}
+                            <button type="submit" class="btn-sm-outline">{{ $.locale.Tr "notification.archive" }}</button>
+                        </form>
+                    {{ end }}
+                </div>
+            </li>
+            {{ end }}
+        </ul>
+        {{ template "pagination" . }}
+    {{ else }}
+        <div class="text-muted-foreground flex flex-col items-center justify-center py-16 text-center">
+            <svg class="size-12" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <h3 class="text-foreground mt-3 text-sm font-medium">{{ .locale.Tr "notification.none" }}</h3>
+        </div>
+    {{ end }}
+</div>
+{{ end }}

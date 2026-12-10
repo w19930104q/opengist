@@ -669,21 +669,31 @@ func (gist *Gist) SetLastActiveNow() error {
 }
 
 func (gist *Gist) AppendUserLike(user *User) error {
-	err := db.Model(&gist).Omit("updated_at").Update("nb_likes", gist.NbLikes+1).Error
-	if err != nil {
-		return err
-	}
+	return db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Model(&gist).Omit("updated_at").Update("nb_likes", gist.NbLikes+1).Error; err != nil {
+			return err
+		}
 
-	return db.Model(&gist).Omit("updated_at").Association("Likes").Append(user)
+		if err := tx.Model(&gist).Omit("updated_at").Association("Likes").Append(user); err != nil {
+			return err
+		}
+
+		return UpsertGistNotificationTx(tx, gist.UserID, user.ID, gist.ID, NotificationLike)
+	})
 }
 
 func (gist *Gist) RemoveUserLike(user *User) error {
-	err := db.Model(&gist).Omit("updated_at").Update("nb_likes", gist.NbLikes-1).Error
-	if err != nil {
-		return err
-	}
+	return db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Model(&gist).Omit("updated_at").Update("nb_likes", gist.NbLikes-1).Error; err != nil {
+			return err
+		}
 
-	return db.Model(&gist).Omit("updated_at").Association("Likes").Delete(user)
+		if err := tx.Model(&gist).Omit("updated_at").Association("Likes").Delete(user); err != nil {
+			return err
+		}
+
+		return DeleteGistNotificationTx(tx, gist.UserID, user.ID, gist.ID, NotificationLike)
+	})
 }
 
 func (gist *Gist) IncrementForkCount() error {
