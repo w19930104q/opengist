@@ -141,10 +141,19 @@ func ProcessCreate(ctx *context.Context) error {
 	if isCreate {
 		gist = dto.ToGist()
 		gist.ExpiresAt = dto.ExpiresAtTimestamp()
-	} else if ctx.FormValue("_edit_metadata") == "1" {
-		// The legacy editor still edits files and metadata in one form. The new
-		// editor omits this marker because metadata has its own settings page.
-		gist = dto.ToExistingGist(gist)
+	} else {
+		// The editor form includes the expiration control. Older/file-only
+		// edit submissions omit the field, so preserve the stored expiration
+		// instead of treating an empty binding as "never expires".
+		if _, expirationProvided := ctx.Request().PostForm["expire"]; expirationProvided {
+			gist.ExpiresAt = dto.ExpiresAtTimestamp()
+		}
+
+		if ctx.FormValue("_edit_metadata") == "1" {
+			// The legacy editor still edits files and metadata in one form. The new
+			// editor omits this marker because metadata has its own settings page.
+			gist = dto.ToExistingGist(gist)
+		}
 	}
 
 	user := ctx.User

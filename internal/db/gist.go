@@ -87,7 +87,7 @@ type Gist struct {
 	NbComments      int
 	CreatedAt       int64
 	UpdatedAt       int64
-	ExpiresAt       int64 // 0: never expires
+	ExpiresAt       int64 `gorm:"index"` // 0: never expires; indexed for the frequent expiration cleanup
 	Archived        bool
 
 	Likes    []User `gorm:"many2many:likes;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
@@ -1148,6 +1148,8 @@ func (gist *Gist) ToDTO() (*GistDTO, error) {
 		Description: gist.Description,
 		URL:         gist.URL,
 		Files:       fileDTOs,
+		Expire:      gist.ExpirationChoice(),
+		ExpireAt:    gist.ExpireAtInput(),
 		VisibilityDTO: VisibilityDTO{
 			Private: gist.Private,
 		},

@@ -212,6 +212,7 @@ func (s *Server) registerRoutes() {
 			sC.HEAD("/download/:revision/:file", gist.DownloadFile)
 			sC.GET("/settings", gist.GistSettings, logged, writePermission)
 			sC.POST("/metadata", gist.EditMetadata, logged, writePermission, notArchived)
+			sC.POST("/expiration", gist.EditExpiration, logged, writePermission, notArchived)
 			sC.GET("/edit", gist.Edit, logged, writePermission, notArchived)
 			sC.POST("/edit", gist.ProcessCreate, logged, writePermission, notArchived)
 			sC.POST("/like", gist.Like, logged)

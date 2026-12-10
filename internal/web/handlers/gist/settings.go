@@ -41,3 +41,29 @@ func EditMetadata(ctx *context.Context) error {
 	ctx.AddFlash(ctx.Tr("flash.gist.updated"), "success")
 	return ctx.RedirectTo("/" + gist.User.Username + "/" + gist.Identifier())
 }
+
+// EditExpiration updates the optional expiration of an existing gist from the
+// per-gist settings page. The form's "never" choice clears ExpiresAt; presets
+// are resolved from the submission time and a custom value must be in the
+// future. The route is owner-only and blocked for archived gists by the
+// router middleware.
+func EditExpiration(ctx *context.Context) error {
+	gist := ctx.GetData("gist").(*db.Gist)
+
+	dto := new(db.GistExpirationDTO)
+	if err := ctx.Bind(dto); err != nil {
+		return ctx.ErrorRes(400, ctx.Tr("error.cannot-bind-data"), err)
+	}
+	if err := ctx.Validate(dto); err != nil {
+		ctx.AddFlash(validator.ValidationMessages(&err, ctx.GetData("locale").(*i18n.Locale)), "error")
+		return ctx.RedirectTo("/" + gist.User.Username + "/" + gist.Identifier() + "/settings")
+	}
+
+	gist.ExpiresAt = dto.ExpiresAtTimestamp()
+	if err := gist.UpdateNoTimestamps(); err != nil {
+		return ctx.ErrorRes(500, "Error updating this gist", err)
+	}
+
+	ctx.AddFlash(ctx.Tr("flash.gist.expiration-updated"), "success")
+	return ctx.RedirectTo("/" + gist.User.Username + "/" + gist.Identifier() + "/settings")
+}

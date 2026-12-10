@@ -38,6 +38,12 @@ var running [numActions]atomic.Bool
 
 const lockLease = time.Hour
 
+// expirationCleanupSpec polls often enough that a gist whose timestamp has
+// just passed is deleted (and its repository directory removed) well inside
+// the product's one-minute expiration latency target. Access checks reject
+// expired gists immediately; this schedule handles the physical cleanup.
+const expirationCleanupSpec = "@every 30s"
+
 type action struct {
 	run  func()
 	spec string
@@ -51,7 +57,7 @@ var registry = map[int]action{
 	ResetHooks:         {run: resetHooks},
 	IndexGists:         {run: indexGists},
 	SyncGistLanguages:  {run: syncGistLanguages},
-	DeleteExpiredGists: {run: deleteExpiredGists, spec: "@every 12h"},
+	DeleteExpiredGists: {run: deleteExpiredGists, spec: expirationCleanupSpec},
 	SyncSSHKeys:        {run: syncSSHKeys, spec: "@every 72h"},
 }
 

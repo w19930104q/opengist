@@ -61,15 +61,58 @@ func (e ExpirationType) ExpiresAtTimestamp() int64 {
 // an unparseable value here only happens on the non-validated push-option path,
 // where "never" is the safe fallback.
 func (dto *GistDTO) ExpiresAtTimestamp() int64 {
-	if dto.Expire != ExpiryCustom {
-		return dto.Expire.ExpiresAtTimestamp()
+	return ResolveExpiresAt(dto.Expire, dto.ExpireAt)
+}
+
+// GistExpirationDTO carries only the expiration fields used by the gist
+// settings form and the PATCH API. It shares the same validation rules as
+// the expiration fields on GistDTO.
+type GistExpirationDTO struct {
+	Expire   ExpirationType `validate:"omitempty,oneof=never 1hour 12hours 1day 7days 15days custom" form:"expire"`
+	ExpireAt string         `validate:"expirationdate" form:"expire_at"`
+}
+
+// ExpiresAtTimestamp resolves the chosen preset or custom absolute time.
+func (dto *GistExpirationDTO) ExpiresAtTimestamp() int64 {
+	return ResolveExpiresAt(dto.Expire, dto.ExpireAt)
+}
+
+// ResolveExpiresAt resolves a web/API expiration choice to a Unix timestamp.
+// A custom value is parsed in the server's local time (datetime-local input)
+// or as RFC3339. Invalid custom values resolve to 0; callers validate the
+// DTO before persisting, while the push-option path treats an invalid value
+// as "leave the current expiration unchanged".
+func ResolveExpiresAt(expire ExpirationType, expireAt string) int64 {
+	if expire != ExpiryCustom {
+		return expire.ExpiresAtTimestamp()
 	}
 
-	t, err := validator.ParseDateTime(strings.TrimSpace(dto.ExpireAt))
+	t, err := validator.ParseDateTime(strings.TrimSpace(expireAt))
 	if err != nil {
 		return 0
 	}
 	return t.Unix()
+}
+
+// ExpirationChoice reports which expiration control should be selected when
+// an existing gist is edited. A stored timestamp is always shown as a custom
+// absolute value so submitting the form without touching expiration round-trips
+// the exact deadline instead of reinterpreting a preset as a new duration
+// counted from the edit request.
+func (gist *Gist) ExpirationChoice() ExpirationType {
+	if gist.ExpiresAt <= 0 {
+		return ExpiryNever
+	}
+	return ExpiryCustom
+}
+
+// ExpireAtInput renders an existing absolute expiration as a value for a
+// datetime-local input. Seconds are retained because the input uses step=1.
+func (gist *Gist) ExpireAtInput() string {
+	if gist.ExpiresAt <= 0 {
+		return ""
+	}
+	return time.Unix(gist.ExpiresAt, 0).Local().Format("2006-01-02T15:04:05")
 }
 
 // IsExpired reports whether the gist is past its expiration date. Expired gists

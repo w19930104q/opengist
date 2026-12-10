@@ -165,8 +165,26 @@ func UpdateGist(ctx *context.Context) error {
 
 	// PATCH requires at least one actionable field - otherwise we'd just
 	// rewrite the gist's updated_at for no reason.
-	if req.Description == nil && req.Title == nil && req.Visibility == nil && len(req.Files) == 0 {
-		return ctx.ErrorJson(422, "at least one of description, title, visibility, or files must be set", nil)
+	hasExpirationUpdate := req.Expire != nil || req.ExpiresAt != nil
+	if req.Description == nil && req.Title == nil && req.Visibility == nil && len(req.Files) == 0 && !hasExpirationUpdate {
+		return ctx.ErrorJson(422, "at least one of description, title, visibility, expiration, or files must be set", nil)
+	}
+
+	if hasExpirationUpdate {
+		expirationDTO := &db.GistExpirationDTO{}
+		if req.Expire != nil {
+			expirationDTO.Expire = db.ExpirationType(*req.Expire)
+		}
+		// An explicit custom timestamp takes precedence over the preset, matching
+		// the CREATE handler and the web form.
+		if req.ExpiresAt != nil {
+			expirationDTO.Expire = db.ExpiryCustom
+			expirationDTO.ExpireAt = *req.ExpiresAt
+		}
+		if err := ctx.Validate(expirationDTO); err != nil {
+			return ctx.ErrorJson(422, err.Error(), nil)
+		}
+		g.ExpiresAt = expirationDTO.ExpiresAtTimestamp()
 	}
 
 	if req.Title != nil {

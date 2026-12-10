@@ -31,11 +31,13 @@ type GistFileInput struct {
 //     content are skipped. PATCH: keys must match existing filenames;
 //     null entry (or empty content+filename) deletes; unknown key with
 //     content adds a new file.
-//   - Expire      - CREATE: one of never, 1hour, 12hours, 1day, 7days, 15days.
-//     nil/empty means the gist never expires. It is ignored on PATCH.
-//   - ExpiresAt sets a custom expiration date on CREATE (RFC3339, e.g.
-//     2026-01-02T15:04:05Z). When set it takes precedence over Expire. Ignored
-//     on PATCH.
+//   - Expire      - CREATE/PATCH: one of never, 1hour, 12hours, 1day, 7days,
+//     15days. On CREATE, nil/empty means the gist never expires. On PATCH,
+//     nil means leave the current expiration unchanged; "never" clears it and
+//     a preset is resolved relative to the PATCH request time.
+//   - ExpiresAt sets a custom expiration date (RFC3339, e.g.
+//     2026-01-02T15:04:05Z). When set it takes precedence over Expire on
+//     CREATE and PATCH. On PATCH, nil means leave the current value unchanged.
 type GistInput struct {
 	Description *string                   `json:"description,omitempty"`
 	Files       map[string]*GistFileInput `json:"files,omitempty"`

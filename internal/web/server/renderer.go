@@ -234,6 +234,9 @@ func (s *Server) setFuncMap() {
 		"humanDate": func(t int64) string {
 			return time.Unix(t, 0).Format("02/01/2006 15:04")
 		},
+		"datetimeLocal": func(t int64) string {
+			return time.Unix(t, 0).Local().Format("2006-01-02T15:04:05")
+		},
 		"humanDateOnly": func(t int64) string {
 			return time.Unix(t, 0).Format("02/01/2006")
 		},

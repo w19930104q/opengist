@@ -27,6 +27,16 @@
                         <a href="{{ .c.ExternalUrl }}/{{ .gist.Forked.User.Username }}/{{ .gist.Forked.Identifier }}" class="hover:underline">{{ .gist.Forked.User.Username }}/{{ .gist.Forked.Title }}</a>
                     {{ end }}
                 </span>
+                {{ if .gist.ExpiresAt }}
+                <span class="badge border-transparent bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300"
+                      title="{{ .locale.Tr "gist.header.expires-at" }} {{ humanDate .gist.ExpiresAt }}"
+                      data-expires-at="{{ .gist.ExpiresAt }}"
+                      data-locale="{{ .locale.Code }}"
+                      data-expired-label="{{ .locale.Tr "gist.header.expired" }}">
+                    <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    <span data-expires-remaining>{{ .gist.ExpiresAt | humanTimeDiff }}</span>
+                </span>
+                {{ end }}
                 {{ range .gist.TopicsSlice }}
                 <a href="{{ $.c.ExternalUrl }}/-/topics/{{ . }}" class="badge-secondary hover:bg-secondary/80">{{ . }}</a>
                 {{ end }}

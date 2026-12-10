@@ -9,6 +9,9 @@ gist.header.edit: 编辑
 gist.header.delete: 删除
 gist.header.forked-from: 派生自
 gist.header.last-active: 最后活跃于
+gist.header.expires: 将于
+gist.header.expires-at: 过期时间
+gist.header.expired: 已过期
 gist.header.select-tab: 选择一个选项
 gist.header.code: 代码
 gist.header.revisions: 修订
@@ -42,12 +45,25 @@ gist.new.add-file: 添加文件
 gist.new.create-public-button: 创建公开的 Gist
 gist.new.create-unlisted-button: 创建非列出的 Gist
 gist.new.create-private-button: 创建私密的 Gist
+gist.new.expire: 有效期
+gist.new.expire-never: 永不过期
+gist.new.expire-1hour: 1 小时后
+gist.new.expire-12hours: 12 小时后
+gist.new.expire-1day: 1 天后
+gist.new.expire-7days: 7 天后
+gist.new.expire-15days: 15 天后
+gist.new.expire-custom: 自定义时间
 
 gist.edit.editing: 正在编辑
 gist.edit.change-visibility: 设为
 gist.edit.delete: 删除
 gist.edit.cancel: 取消
 gist.edit.save: 保存
+
+gist.settings.expiration-help: 过期后，网页和 Git 都无法访问该片段；到期时间过后不久，底层仓库数据也会被清理。
+gist.settings.expiration-current: 当前有效期：
+
+flash.gist.expiration-updated: Gist 有效期已更新
 
 gist.list.joined: 加入于
 gist.list.all: 所有 Gists

@@ -262,8 +262,12 @@ paths:
 
         Updates a gist owned by the authenticated caller. Only fields present in
         the body are changed; omitted fields are left untouched, and at least
-        one of `title`,
-        `description`, `visibility` or `files` must be supplied.
+        one of `title`, `description`, `visibility`, `expire`, `expires_at`
+        or `files` must be supplied.
+
+        `expire` changes the expiration preset (`never` clears it; a duration
+        preset is counted from the update time). `expires_at` sets an absolute
+        future expiration date and takes precedence over `expire`.
 
         Each entry in `files` is keyed by the current filename and may:
 
@@ -1214,13 +1218,24 @@ components:
       type: object
       description: |
         Request body for updating a gist. Every field is optional; supply at
-        least one of `title`, `description`, `visibility` or `files`.
+        least one of `title`, `description`, `visibility`, `expire`,
+        `expires_at` or `files`.
       properties:
         title: { type: string }
         description: { type: string }
         visibility:
           type: string
           enum: [public, unlisted, private]
+        expire:
+          type: string
+          enum: [never, 1hour, 12hours, 1day, 7days, 15days]
+          description: Change the expiration preset. `never` clears the expiration.
+        expires_at:
+          type: string
+          format: date-time
+          description: >-
+            Set an absolute future expiration date (RFC3339). When set it takes
+            precedence over `expire`.
         files:
           type: object
           description: Files keyed by their current filename.

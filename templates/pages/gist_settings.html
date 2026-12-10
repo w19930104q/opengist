@@ -36,6 +36,50 @@
             </div>
         </form>
     </section>
+
+    <!-- Expiration -->
+    <section class="bg-card rounded-lg border">
+        <form method="post" action="{{ .c.ExternalUrl }}/{{ .gist.User.Username }}/{{ .gist.Identifier }}/expiration" class="space-y-4 p-4">
+            {{ .csrfHtml }}
+            {{ $choice := toStr .gist.ExpirationChoice }}
+            <div class="space-y-1.5">
+                <h2 class="flex items-center gap-2 text-sm font-medium">
+                    <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    {{ .locale.Tr "gist.new.expire" }}
+                </h2>
+                <p class="text-muted-foreground text-xs">{{ .locale.Tr "gist.settings.expiration-help" }}</p>
+                <p class="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
+                    {{ .locale.Tr "gist.settings.expiration-current" }}
+                    {{ if .gist.ExpiresAt }}
+                    <span class="badge border-transparent bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300"
+                          data-expires-at="{{ .gist.ExpiresAt }}"
+                          data-locale="{{ .locale.Code }}"
+                          data-expired-label="{{ .locale.Tr "gist.header.expired" }}">
+                        <span data-expires-remaining>{{ .gist.ExpiresAt | humanTimeDiff }}</span>
+                    </span>
+                    <span>{{ humanDate .gist.ExpiresAt }}</span>
+                    {{ else }}
+                    <span class="badge-secondary">{{ .locale.Tr "gist.new.expire-never" }}</span>
+                    {{ end }}
+                </p>
+                <select name="expire" id="expire-settings" data-expire-select class="border-input bg-background h-9 w-full max-w-sm rounded-md border px-2 text-sm">
+                    <option value="never" {{ if eq $choice "never" }}selected{{ end }}>{{ .locale.Tr "gist.new.expire-never" }}</option>
+                    <option value="1hour" {{ if eq $choice "1hour" }}selected{{ end }}>{{ .locale.Tr "gist.new.expire-1hour" }}</option>
+                    <option value="12hours" {{ if eq $choice "12hours" }}selected{{ end }}>{{ .locale.Tr "gist.new.expire-12hours" }}</option>
+                    <option value="1day" {{ if eq $choice "1day" }}selected{{ end }}>{{ .locale.Tr "gist.new.expire-1day" }}</option>
+                    <option value="7days" {{ if eq $choice "7days" }}selected{{ end }}>{{ .locale.Tr "gist.new.expire-7days" }}</option>
+                    <option value="15days" {{ if eq $choice "15days" }}selected{{ end }}>{{ .locale.Tr "gist.new.expire-15days" }}</option>
+                    <option value="custom" {{ if eq $choice "custom" }}selected{{ end }}>{{ .locale.Tr "gist.new.expire-custom" }}</option>
+                </select>
+                <input type="datetime-local" name="expire_at" id="expire-at-settings" data-expire-at step="1"
+                       value="{{ if eq $choice "custom" }}{{ datetimeLocal .gist.ExpiresAt }}{{ end }}"
+                       class="border-input bg-background mt-2 h-9 w-full max-w-sm rounded-md border px-2 text-sm {{ if ne $choice "custom" }}hidden{{ end }}">
+            </div>
+            <div class="flex justify-end">
+                <button type="submit" class="btn-sm">{{ .locale.Tr "gist.edit.save" }}</button>
+            </div>
+        </form>
+    </section>
     {{ end }}
 
     <!-- Visibility -->
