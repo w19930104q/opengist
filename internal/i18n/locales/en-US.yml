@@ -38,6 +38,11 @@ gist.file-not-valid: This file is not a valid CSV file.
 gist.no-content: No files found
 gist.preview-non-available: Preview not available
 gist.embed.view-all-files: View all files
+gist.notifications.title: CI notifications
+gist.notifications.success: Delivered
+gist.notifications.failed: Failed
+gist.notifications.pending: Pending
+gist.notifications.attempts: Attempt %[1]d of %[2]d
 
 gist.new.new_gist: New gist
 gist.new.title: Title

@@ -13,6 +13,7 @@ import (
 	"github.com/thomiceli/opengist/internal/config"
 	"github.com/thomiceli/opengist/internal/db"
 	"github.com/thomiceli/opengist/internal/git"
+	"github.com/thomiceli/opengist/internal/notifications"
 	"github.com/thomiceli/opengist/internal/render"
 	"github.com/thomiceli/opengist/internal/web/context"
 )
@@ -25,6 +26,14 @@ func GistIndex(ctx *context.Context) error {
 	}
 
 	gist := ctx.GetData("gist").(*db.Gist)
+	if ctx.User != nil && ctx.User.ID == gist.UserID && notifications.Enabled() {
+		notificationStatuses, err := db.GetPushNotificationsForGist(gist.ID, 10)
+		if err != nil {
+			return ctx.ErrorRes(500, "Error fetching CI notifications", err)
+		}
+		ctx.SetData("pushNotifications", notificationStatuses)
+	}
+
 	revision := ctx.Param("revision")
 
 	if revision == "" {

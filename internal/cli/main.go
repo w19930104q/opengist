@@ -15,6 +15,7 @@ import (
 	"github.com/thomiceli/opengist/internal/db"
 	"github.com/thomiceli/opengist/internal/git"
 	"github.com/thomiceli/opengist/internal/index"
+	"github.com/thomiceli/opengist/internal/notifications"
 	"github.com/thomiceli/opengist/internal/ssh"
 	"github.com/thomiceli/opengist/internal/web/handlers/metrics"
 	"github.com/thomiceli/opengist/internal/web/server"
@@ -43,6 +44,7 @@ var CmdStart = cli.Command{
 		go httpServer.Start()
 		go ssh.Start()
 		stopCron := actions.StartCron()
+		stopNotifications := notifications.Start(stopCtx)
 
 		var metricsServer *metrics.Server
 		if config.C.MetricsEnabled {
@@ -51,6 +53,7 @@ var CmdStart = cli.Command{
 		}
 
 		<-stopCtx.Done()
+		stopNotifications()
 		stopCron()
 		shutdown(httpServer, metricsServer)
 		return nil

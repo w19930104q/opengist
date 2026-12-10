@@ -10,10 +10,12 @@ import (
 	"strings"
 	"time"
 
+	"github.com/rs/zerolog/log"
 	"github.com/thomiceli/opengist/internal/config"
 	"github.com/thomiceli/opengist/internal/db"
 	"github.com/thomiceli/opengist/internal/git"
 	"github.com/thomiceli/opengist/internal/ipc"
+	"github.com/thomiceli/opengist/internal/notifications"
 	validatorpkg "github.com/thomiceli/opengist/internal/validator"
 )
 
@@ -25,8 +27,8 @@ import (
 func PostReceive(in io.Reader, out, er io.Writer) error {
 	gistID := os.Getenv("OPENGIST_REPOSITORY_ID")
 	if gistID == "" {
-		// No gist id is set on the SSH push path, which performs the gist update
-		// in-process instead. Nothing for this hook to forward.
+		// No gist id means the hook was not invoked by one of Opengist's Git
+		// transports. Nothing for this hook to forward.
 		return nil
 	}
 
@@ -151,6 +153,12 @@ func RunPostReceive(gist *db.Gist, repoDir, gistUrl string, refs []ipc.HookRefUp
 	}
 
 	gist.AddInIndex()
+
+	for _, ref := range refs {
+		if err := notifications.EnqueuePush(gist, gistUrl, ref.RefName, ref.OldRev, ref.NewRev); err != nil {
+			log.Error().Err(err).Msg("Failed to enqueue CI push notification")
+		}
+	}
 
 	if newGist {
 		fmt.Fprintf(&outputSb, "Your new gist has been created here: %s\n", gistUrl)

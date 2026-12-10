@@ -2,6 +2,30 @@
 <div class="space-y-6" id="gist" data-own="{{ if and (eq .revision "HEAD") (not .gist.Archived) }}{{ if .userLogged }}{{ if eq .gist.User.Username .userLogged.Username }}true{{ end }}{{ end }}{{ end }}">
     {{ template "gist_header" . }}
 
+    {{ if .pushNotifications }}
+    <section class="bg-card space-y-3 rounded-lg border p-4" aria-label="{{ .locale.Tr "gist.notifications.title" }}">
+        <h2 class="text-sm font-semibold">{{ .locale.Tr "gist.notifications.title" }}</h2>
+        <div class="space-y-2">
+            {{ range .pushNotifications }}
+            <div class="flex flex-wrap items-start justify-between gap-2 text-sm">
+                <div class="min-w-0 space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="badge {{ if eq .Status "success" }}border-transparent bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300{{ else if eq .Status "failed" }}border-transparent bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300{{ else }}border-transparent bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300{{ end }}">
+                            {{ if eq .Status "success" }}{{ $.locale.Tr "gist.notifications.success" }}{{ else if eq .Status "failed" }}{{ $.locale.Tr "gist.notifications.failed" }}{{ else }}{{ $.locale.Tr "gist.notifications.pending" }}{{ end }}
+                        </span>
+                        <code class="bg-muted rounded px-1.5 py-0.5 text-xs">{{ .Ref }}</code>
+                        <code class="text-muted-foreground text-xs">{{ if ge (len .AfterCommit) 7 }}{{ slice .AfterCommit 0 7 }}{{ else }}{{ .AfterCommit }}{{ end }}</code>
+                    </div>
+                    <p class="text-muted-foreground text-xs">{{ $.locale.Tr "gist.notifications.attempts" .Attempts .MaxAttempts }}</p>
+                    {{ if .LastError }}<p class="break-all text-xs text-red-700 dark:text-red-300">{{ .LastError }}</p>{{ end }}
+                </div>
+                <span class="text-muted-foreground shrink-0 text-xs" title="{{ .UpdatedAt | humanDate }}">{{ .UpdatedAt | humanTimeDiff }}</span>
+            </div>
+            {{ end }}
+        </div>
+    </section>
+    {{ end }}
+
     {{ if .gist.Archived }}
     <div class="alert og-orange" role="status">
         <svg class="size-5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg>

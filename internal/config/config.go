@@ -65,6 +65,10 @@ type config struct {
 
 	ApiEnabled bool `yaml:"api.enabled" env:"OG_API_ENABLED"`
 
+	CIWebhookURL          string `yaml:"ci.webhook-url" env:"OG_CI_WEBHOOK_URL"`
+	CIWebhookRetries      int    `yaml:"ci.retry-count" env:"OG_CI_RETRY_COUNT"`
+	CIWebhookRetryBackoff string `yaml:"ci.retry-backoff" env:"OG_CI_RETRY_BACKOFF"`
+
 	DisableFileUpload bool `yaml:"disable-file-upload" env:"OG_DISABLE_FILE_UPLOAD"`
 
 	DisableComments bool `yaml:"disable-comments" env:"OG_DISABLE_COMMENTS"`
@@ -154,6 +158,8 @@ func configWithDefaults() (*config, error) {
 	c.HttpGit = true
 
 	c.ApiEnabled = true
+	c.CIWebhookRetries = 3
+	c.CIWebhookRetryBackoff = "10s"
 
 	c.UnixSocketPermissions = "0666"
 
@@ -472,6 +478,24 @@ func checks(c *config) error {
 	if c.LDAPUrl != "" && c.LDAPBindDn != "" && c.LDAPBindCredentials == "" {
 		return fmt.Errorf("ldap.bind-dn is set but ldap.bind-credentials is empty; " +
 			"set the password, or leave ldap.bind-dn empty to query the LDAP server anonymously")
+	}
+
+	if c.CIWebhookURL != "" {
+		webhookURL, err := url.Parse(c.CIWebhookURL)
+		if err != nil {
+			return err
+		}
+		if webhookURL.Host == "" || (webhookURL.Scheme != "http" && webhookURL.Scheme != "https") {
+			return fmt.Errorf("ci.webhook-url must use http or https")
+		}
+	}
+
+	if c.CIWebhookRetries < 0 || c.CIWebhookRetries > 10 {
+		return fmt.Errorf("ci.retry-count must be between 0 and 10")
+	}
+
+	if _, err := time.ParseDuration(c.CIWebhookRetryBackoff); err != nil {
+		return fmt.Errorf("ci.retry-backoff must be a valid duration: %w", err)
 	}
 
 	return nil

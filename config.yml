@@ -62,6 +62,15 @@ http.git-enabled: true
 # Enable or disable the REST API (either `true` or `false`). Default: true
 api.enabled: true
 
+# CI endpoint that receives a notification after each Git push. Leave empty to disable.
+ci.webhook-url:
+
+# Number of additional delivery attempts after the first attempt fails. Default: 3
+ci.retry-count: 3
+
+# Delay between delivery attempts. Default: 10s
+ci.retry-backoff: 10s
+
 # Disable file uploads when creating or editing gists (either `true` or `false`). Default: false
 disable-file-upload: false
 

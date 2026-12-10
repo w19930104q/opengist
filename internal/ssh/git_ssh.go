@@ -3,11 +3,15 @@ package ssh
 import (
 	"errors"
 	"io"
+	"os"
 	"os/exec"
+	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/rs/zerolog/log"
 	"github.com/thomiceli/opengist/internal/auth"
+	"github.com/thomiceli/opengist/internal/config"
 	"github.com/thomiceli/opengist/internal/db"
 	"github.com/thomiceli/opengist/internal/git"
 	"gorm.io/gorm"
@@ -102,6 +106,11 @@ func RunGitCommand(in io.Reader, out, errOut io.Writer, gitCmd string, key strin
 
 	cmd := exec.Command("git", verb, repositoryPath)
 	cmd.Dir = repositoryPath
+	repositoryURL := strings.TrimSuffix(config.C.ExternalUrl, "/") + "/" + gist.User.Username + "/" + gist.Identifier()
+	cmd.Env = append(os.Environ(),
+		"OPENGIST_REPOSITORY_ID="+strconv.FormatUint(uint64(gist.ID), 10),
+		"OPENGIST_REPOSITORY_URL_INTERNAL="+repositoryURL,
+	)
 
 	stdin, _ := cmd.StdinPipe()
 	stdout, _ := cmd.StdoutPipe()
@@ -125,11 +134,15 @@ func RunGitCommand(in io.Reader, out, errOut io.Writer, gitCmd string, key strin
 		return errors.New("internal server error")
 	}
 
-	// updatedAt is updated only if serviceType is receive-pack
+	// The repository's post-receive hook performs the preview/index work for
+	// receive-pack, matching HTTP and host-mode SSH pushes.
 	if verb == "receive-pack" {
-		_ = gist.SetLastActiveNow()
-		_ = gist.UpdatePreviewAndCount(false)
-		gist.AddInIndex()
+		if _, err := os.Stat(filepath.Join(repositoryPath, "hooks", "post-receive")); err != nil {
+			// Repositories created before hooks were enabled may not have one.
+			_ = gist.SetLastActiveNow()
+			_ = gist.UpdatePreviewAndCount(false)
+			gist.AddInIndex()
+		}
 	}
 
 	return nil

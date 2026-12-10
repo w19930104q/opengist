@@ -26,6 +26,11 @@ gist.file-truncated: 此文件已被截断。
 gist.watch-full-file: 查看完整文件。
 gist.file-not-valid: 此文件不是有效的 CSV 文件。
 gist.no-content: 没有内容
+gist.notifications.title: CI 通知
+gist.notifications.success: 已送达
+gist.notifications.failed: 发送失败
+gist.notifications.pending: 等待发送
+gist.notifications.attempts: 第 %[1]d 次尝试，共 %[2]d 次
 
 gist.new.new_gist: 新建 Gist
 gist.new.title: 标题

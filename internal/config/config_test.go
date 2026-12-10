@@ -1,6 +1,10 @@
 package config
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/stretchr/testify/require"
+)
 
 func TestCheckGitVersion(t *testing.T) {
 	tests := []struct {
@@ -27,6 +31,43 @@ func TestCheckGitVersion(t *testing.T) {
 			}
 			if ok != tt.wantOk {
 				t.Errorf("CheckGitVersion(%q) ok = %v, want %v", tt.version, ok, tt.wantOk)
+			}
+		})
+	}
+}
+
+func TestChecksCIConfiguration(t *testing.T) {
+	tests := []struct {
+		name        string
+		webhookURL  string
+		retries     int
+		backoff     string
+		expectError bool
+	}{
+		{name: "disabled", webhookURL: "", retries: 3, backoff: "10s"},
+		{name: "http", webhookURL: "http://ci.example/hook", retries: 3, backoff: "10s"},
+		{name: "https", webhookURL: "https://ci.example/hook", retries: 0, backoff: "1s"},
+		{name: "missing host", webhookURL: "https:///hook", retries: 3, backoff: "10s", expectError: true},
+		{name: "invalid scheme", webhookURL: "ftp://ci.example/hook", retries: 3, backoff: "10s", expectError: true},
+		{name: "negative retries", webhookURL: "https://ci.example/hook", retries: -1, backoff: "10s", expectError: true},
+		{name: "too many retries", webhookURL: "https://ci.example/hook", retries: 11, backoff: "10s", expectError: true},
+		{name: "invalid backoff", webhookURL: "https://ci.example/hook", retries: 3, backoff: "soon", expectError: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			c := &config{
+				SshGit:                SshServerBuiltin,
+				CIWebhookURL:          tt.webhookURL,
+				CIWebhookRetries:      tt.retries,
+				CIWebhookRetryBackoff: tt.backoff,
+			}
+
+			err := checks(c)
+			if tt.expectError {
+				require.Error(t, err)
+			} else {
+				require.NoError(t, err)
 			}
 		})
 	}

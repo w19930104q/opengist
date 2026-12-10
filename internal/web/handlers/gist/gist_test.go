@@ -7,9 +7,11 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/thomiceli/opengist/internal/config"
 	"github.com/thomiceli/opengist/internal/db"
 	webtest "github.com/thomiceli/opengist/internal/web/test"
 )
@@ -99,6 +101,51 @@ func TestGistIndex(t *testing.T) {
 		s.Request(t, "GET", "/"+username+"/"+identifier+"/rev/HEAD", nil, 200)
 		s.Request(t, "GET", "/"+username+"/"+identifier+"/rev/"+commits[1].Hash, nil, 200)
 	})
+}
+
+func TestGistPushNotificationStatus(t *testing.T) {
+	s := webtest.Setup(t)
+	defer webtest.Teardown(t)
+
+	originalWebhookURL := config.C.CIWebhookURL
+	config.C.CIWebhookURL = "https://ci.example/hook"
+	t.Cleanup(func() { config.C.CIWebhookURL = originalWebhookURL })
+
+	s.Register(t, "thomas")
+	_, gist, username, identifier := s.CreateGist(t, "2")
+
+	now := time.Now().Unix()
+	require.NoError(t, db.CreatePushNotification(&db.PushNotification{
+		GistID:        gist.ID,
+		Ref:           "refs/heads/master",
+		BeforeCommit:  "0000000000000000000000000000000000000000",
+		AfterCommit:   "0123456789abcdef0123456789abcdef01234567",
+		Payload:       `{"event":"push","private":true}`,
+		Status:        db.PushNotificationPending,
+		Attempts:      1,
+		MaxAttempts:   4,
+		NextAttemptAt: now,
+		CreatedAt:     now,
+		UpdatedAt:     now,
+	}))
+
+	s.Login(t, "thomas")
+	resp := s.Request(t, "GET", "/"+username+"/"+identifier, nil, 200)
+	body, err := io.ReadAll(resp.Body)
+	require.NoError(t, err)
+
+	html := string(body)
+	assert.Contains(t, html, "CI notifications")
+	assert.Contains(t, html, "Pending")
+	assert.Contains(t, html, "Attempt 1 of 4")
+	assert.Contains(t, html, "refs/heads/master")
+	assert.NotContains(t, html, `{"event":"push","private":true}`)
+
+	s.Logout()
+	resp = s.Request(t, "GET", "/"+username+"/"+identifier, nil, 404)
+	body, err = io.ReadAll(resp.Body)
+	require.NoError(t, err)
+	assert.NotContains(t, string(body), "CI notifications")
 }
 
 func TestGistIdentifierLookup(t *testing.T) {
